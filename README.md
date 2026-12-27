@@ -93,9 +93,16 @@ registry:   /Users/you/.omw/registry.db  ok
 
 ### Upgrading
 
-Run `omw update` and confirm both prompts to upgrade the package and refresh installed skills for detected agents. If you already upgraded with `pipx upgrade oh-my-wiki` or `pip install -U oh-my-wiki`, run `omw setup agents` to refresh the skills.
+Upgrade the package, then refresh the installed skills. The package upgrade alone does not touch skills already copied into your agents.
 
-In Hermes, run `/reload-skills` or start a new session to load the changes.
+```bash
+pipx upgrade oh-my-wiki        # or: pip install -U oh-my-wiki
+omw setup agents
+```
+
+In Hermes, run `/reload-skills` or start a new session if a command is still missing.
+
+`omw update` does both steps when you accept its second prompt, but it also re-runs `omw setup recall`: that wires recall hooks and writes managed blocks to `CLAUDE.md`, `AGENTS.md`, and `GEMINI.md` in the current directory.
 
 ---
 
