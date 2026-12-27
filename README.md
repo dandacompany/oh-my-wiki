@@ -91,6 +91,12 @@ registry:   /Users/you/.omw/registry.db  ok
   * demo (wiki/markdown) /Users/you/.omw/vaults/demo
 ```
 
+### Upgrading
+
+Run `omw update` and confirm both prompts to upgrade the package and refresh installed skills for detected agents. If you already upgraded with `pipx upgrade oh-my-wiki` or `pip install -U oh-my-wiki`, run `omw setup agents` to refresh the skills.
+
+In Hermes, run `/reload-skills` or start a new session to load the changes.
+
 ---
 
 ## Quickstart (~60 seconds)

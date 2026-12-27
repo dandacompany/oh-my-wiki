@@ -59,6 +59,7 @@ def test_installed_wheel_bundle_yields_runnable_skill_copy(tmp_path):
     dest_skills = tmp_path / "skills"
     dest_skills.mkdir()
     skill = agent_skills._copy_bundle(dest_skills, repo_root=bundle)
+    assert not (skill / "omw").exists()
     assert (skill / "SKILL.md").is_file(), "copied skill missing SKILL.md entry point"
     assert (skill / "scripts" / "omw_cli.py").is_file(), "copied skill missing scripts package"
     assert (skill / "commands").is_dir()
