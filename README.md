@@ -102,7 +102,7 @@ omw setup agents
 
 In Hermes, run `/reload-skills` or start a new session if a command is still missing.
 
-`omw update` does both steps when you accept its second prompt, but it also re-runs `omw setup recall`: that wires recall hooks and writes managed blocks to `CLAUDE.md`, `AGENTS.md`, and `GEMINI.md` in the current directory.
+`omw update` does both steps only when it finds a newer release and you accept its second prompt; if the package is already current, run `omw setup agents` instead. It also re-runs `omw setup recall`: that wires recall hooks and writes managed blocks to `CLAUDE.md`, `AGENTS.md`, and `GEMINI.md` in the current directory.
 
 ---
 
