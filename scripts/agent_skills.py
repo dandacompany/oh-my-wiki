@@ -275,6 +275,9 @@ def _copy_bundle(dest_skills_dir, *, repo_root=REPO_ROOT) -> Path:
         if src.name in _EXCLUDE or src.name.endswith(".egg-info"):
             continue
         if src.is_dir():
+            # Hermes skips duplicate names on recursive scans. Keep only the sibling alias.
+            if src.name == _ALIAS_NAME:
+                continue
             shutil.copytree(src, dest / src.name, ignore=ignore)
         else:
             shutil.copyfile(src, dest / src.name)

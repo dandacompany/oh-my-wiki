@@ -6,6 +6,7 @@ real skill dir named `omw`. The alias forwards to oh-my-wiki (single source of r
 import shutil
 from pathlib import Path
 
+import pytest
 import yaml
 
 import scripts.agent_skills as ask
@@ -48,14 +49,58 @@ def test_install_alias_is_idempotent(tmp_path):
 
 # ── alias rides along with every install path ────────────────────────────────
 
+def _assert_unique_skills(skills):
+    by_name = {}
+    for path in skills.rglob("SKILL.md"):
+        name = _frontmatter(path.read_text(encoding="utf-8"))["name"]
+        by_name.setdefault(name, []).append(path.relative_to(skills))
+    assert by_name["omw"] == [Path("omw/SKILL.md")]
+    assert all(len(paths) == 1 for paths in by_name.values())
+    assert {"oh-my-wiki", *ask.op_skill_names(), *ask.role_skill_names()} <= by_name.keys()
+
+
+def test_install_into_dir_real_bundle_has_unique_skills(tmp_path):
+    assert ask.install_into_dir(tmp_path, repo_root=REPO)["ok"]
+    _assert_unique_skills(tmp_path)
+
+
+@pytest.mark.parametrize("agent", ["hermes", "claude"])
+def test_install_real_bundle_has_unique_skills(tmp_path, monkeypatch, agent):
+    monkeypatch.setitem(ask._SKILLS_DIR, agent, tmp_path)
+    assert ask.install(agent, repo_root=REPO, use_skills_cli=False)["ok"]
+    _assert_unique_skills(tmp_path)
+
+
+def test_reinstall_heals_duplicate_alias(tmp_path):
+    # v2.54.0 installed both the bundled stub and the sibling alias.
+    shutil.copytree(REPO / "omw", tmp_path / "oh-my-wiki" / "omw")
+    ask.install_alias_into_dir(tmp_path)
+    user = tmp_path / "custom" / "SKILL.md"
+    user.parent.mkdir()
+    user.write_text("---\nname: custom\n---\n")
+    original = user.read_bytes(), user.stat().st_mtime_ns
+
+    def snapshot():
+        return {p: p.read_bytes() for p in tmp_path.rglob("*") if p.is_file()}
+
+    assert ask.install_into_dir(tmp_path, repo_root=REPO)["ok"]
+    _assert_unique_skills(tmp_path)
+    healed = snapshot()
+    assert ask.install_into_dir(tmp_path, repo_root=REPO)["ok"]
+    assert snapshot() == healed
+    assert (user.read_bytes(), user.stat().st_mtime_ns) == original
+
+
 def test_install_into_dir_also_installs_alias(tmp_path):
     repo = tmp_path / "repo"
-    repo.mkdir()
+    (repo / "assets" / "omw").mkdir(parents=True)
+    (repo / "assets" / "omw" / "example.txt").write_text("keep")
     (repo / "SKILL.md").write_text("x")
     dest = tmp_path / "skills"
     dest.mkdir()
     ask.install_into_dir(dest, repo_root=repo)
     assert (dest / "oh-my-wiki" / "SKILL.md").is_file()
+    assert (dest / "oh-my-wiki" / "assets" / "omw" / "example.txt").read_text() == "keep"
     assert (dest / "omw" / "SKILL.md").is_file()
 
 
